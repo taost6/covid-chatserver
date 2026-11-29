@@ -3,7 +3,7 @@
     <template v-if="result.assessment_version">
       <div class="text-caption">結果形式 {{ result.assessment_version }} ／
         採点プロンプト v{{ result.evaluator_prompt_version ?? '不明' }} ／ {{ result.evaluator_model ?? '不明' }}</div>
-      <div>○ {{ result.collected_item_count }} ／ △ {{ result.incidental_item_count }} ／
+      <div>○ {{ result.collected_item_count }} ／ △ 一部のみ {{ result.partial_item_count ?? 0 }}・出現のみ {{ result.incidental_item_count }} ／
         × {{ result.missing_item_count }}</div>
       <div v-if="result.backward_score != null">後ろ向き聴取率 {{ (result.backward_score * 100).toFixed(1) }}%
         （○ {{ result.backward_collected_item_count }} ／ {{ result.backward_item_count }} 項目。発症後の接触者・家庭内分離など前向き調査の項目を除く）</div>

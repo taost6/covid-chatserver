@@ -16,7 +16,9 @@ class StrictModel(BaseModel):
 
 class Judgment(StrictModel):
     instance_id: int
-    grade: Literal['full', 'incidental', 'missing']
+    # partial(△)：項目に焦点を当てて質問・確認し回答も得たが、核心の一部（主に時期）が欠けた。
+    # incidental(△)：質問なしに回答に情報が出ただけ。統計上の扱いを後で決められるよう、二つの△を分けて記録する。
+    grade: Literal['full', 'partial', 'incidental', 'missing']
     question_message_ids: list[int]
     answer_message_ids: list[int]
     confidence: float = Field(ge=0, le=1)
@@ -130,12 +132,15 @@ def validate_assessment(raw, payload):
         answers = [mid for mid in j.answer_message_ids
                    if mid in dialogue and dialogue[mid]['role'] == '患者' and not dialogue[mid]['initial']]
         note = None
-        if j.grade in ('full', 'incidental') and not answers:
+        if j.grade in ('full', 'partial', 'incidental') and not answers:
             j.grade = 'missing'
             note = '必要な情報を示す患者回答の根拠が確認できないため×。'
         elif j.grade == 'full' and not any(order[q] < order[a] for q in questions for a in answers):
             j.grade = 'incidental'
             note = '患者回答に情報はあるが、その項目を質問・確認して聞き出した根拠が確認できないため△。'
+        elif j.grade == 'partial' and not any(order[q] < order[a] for q in questions for a in answers):
+            j.grade = 'incidental'
+            note = 'その項目を質問・確認した根拠が確認できないため、一部のみの聴取ではなく情報の出現のみの△。'
         if note:
             j.reason = note + '元の判定理由：' + j.reason
             j.confidence = 0.0
@@ -167,7 +172,8 @@ def summarize(raw, payload):
                 evaluator_prompt_version=payload.get('assessment', {}).get('prompt_version'),
                 evaluator_model=payload.get('assessment', {}).get('model'),
                 score=score, total_item_count=len(items), assessed_item_count=denominator,
-                collected_item_count=counts['full'], incidental_item_count=counts['incidental'],
+                collected_item_count=counts['full'], partial_item_count=counts['partial'],
+                incidental_item_count=counts['incidental'],
                 missing_item_count=counts['missing'],
                 backward_score=backward_full / len(backward) if backward else None,
                 backward_item_count=len(backward), backward_collected_item_count=backward_full,

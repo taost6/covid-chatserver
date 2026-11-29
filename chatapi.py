@@ -44,7 +44,8 @@ class AssessmentMetrics(BaseModel):
     display_message_count: Optional[int] = None
     initial_message_count: Optional[int] = None
     assessed_item_count: Optional[int] = None
-    incidental_item_count: Optional[int] = None
+    partial_item_count: Optional[int] = None      # △ 一部のみ聴取（質問したが核心の一部が欠けた）
+    incidental_item_count: Optional[int] = None   # △ 情報の出現のみ（質問なしに回答に出た）
     missing_item_count: Optional[int] = None
     # 前向き調査の項目を除いた聴取率（全項目の score とは別に出す）
     backward_score: Optional[float] = None

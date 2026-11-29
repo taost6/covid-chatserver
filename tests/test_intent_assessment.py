@@ -62,9 +62,9 @@ class IntentValidationTest(unittest.TestCase):
         self.assertFalse(out['items'][0]['collected'])
         self.assertEqual(out['score'], 0)
 
-    def test_new_output_schema_accepts_only_three_grades(self):
+    def test_output_schema_accepts_full_two_kinds_of_triangle_and_missing(self):
         grades = TOOL['parameters']['$defs']['Judgment']['properties']['grade']['enum']
-        self.assertEqual(grades, ['full', 'incidental', 'missing'])
+        self.assertEqual(grades, ['full', 'partial', 'incidental', 'missing'])
         payload, raw = fixture()
         raw['judgments'][0]['grade'] = 'pending'
         with self.assertRaises(ValueError):
@@ -132,6 +132,26 @@ class IntentValidationTest(unittest.TestCase):
         result = summarize(raw, payload)
         self.assertEqual(result['incidental_item_count'], 1)
         self.assertEqual(result['collected_item_count'], 0)
+
+    def test_partial_is_a_separate_triangle_and_not_counted_as_collected(self):
+        payload, raw = fixture()
+        raw['judgments'][0].update(grade='partial', reason='同僚の体調は聞けたが時期が不明。')
+        result = summarize(raw, payload)
+        self.assertEqual((result['partial_item_count'], result['incidental_item_count']), (1, 0))
+        self.assertEqual((result['collected_item_count'], result['score']), (0, 0))
+        self.assertEqual(result['items'][0]['grade'], 'partial')
+
+    def test_partial_without_a_question_before_the_reply_becomes_incidental(self):
+        payload, raw = fixture()
+        raw['acts'][0]['kind'] = 'other'
+        raw['judgments'][0].update(grade='partial', reason='一部のみ')
+        result = summarize(raw, payload)
+        self.assertEqual((result['partial_item_count'], result['incidental_item_count']), (0, 1))
+
+    def test_partial_without_patient_evidence_becomes_missing(self):
+        payload, raw = fixture()
+        raw['judgments'][0].update(grade='partial', answer_message_ids=[])
+        self.assertEqual(summarize(raw, payload)['missing_item_count'], 1)
 
     def test_incidental_without_patient_evidence_becomes_missing(self):
         payload, raw = fixture()

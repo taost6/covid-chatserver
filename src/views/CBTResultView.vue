@@ -71,7 +71,7 @@
           :items-per-page="20"
         >
           <template #item.collected="{ item }">
-            <span :class="item.grade === 'full' ? 'text-success' : item.grade === 'incidental' ? 'text-orange-darken-3' : ''">
+            <span :class="item.grade === 'full' ? 'text-success' : (item.grade === 'incidental' || item.grade === 'partial') ? 'text-orange-darken-3' : ''">
               {{ gradeLabel(item.grade, item.collected) }}
             </span>
           </template>

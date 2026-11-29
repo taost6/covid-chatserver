@@ -1,10 +1,11 @@
-export type AssessmentGrade = 'full' | 'incidental' | 'missing';
+export type AssessmentGrade = 'full' | 'partial' | 'incidental' | 'missing';
 export interface AssessmentMetrics {
   assessment_version?: string | null;
   evaluator_prompt_version?: number | null;
   evaluator_model?: string | null;
   display_message_count?: number | null;
   initial_message_count?: number | null;
+  partial_item_count?: number | null;
   incidental_item_count?: number | null;
   missing_item_count?: number | null;
   // 前向き調査の項目を除いた聴取率（旧判定では null）
@@ -25,6 +26,6 @@ export interface AssessmentEvidence {
   answer_message_ids?: number[] | null;
 }
 export const gradeLabel = (grade?: string | null, collected = false): string => ({
-  full: '○ 意図を持った聴取', incidental: '△ 情報の出現のみ',
+  full: '○ 意図を持った聴取', partial: '△ 一部のみ聴取', incidental: '△ 情報の出現のみ',
   missing: '× 未聴取',
 }[grade ?? ''] ?? (collected ? '旧：聴取済み' : '旧：未聴取'));
